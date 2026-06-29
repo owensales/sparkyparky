@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open Banks Directory - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen bg-gray-100">
+        <!-- Sidebar -->
+        <div class="w-64 bg-gray-900 text-white overflow-y-auto">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold">Admin</h1>
+                <p class="text-gray-400 text-sm">Banks Directory</p>
+            </div>
+            <nav class="mt-6">
+                <button onclick="switchPage('dashboard')" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-800 transition dashboard-active">
+                    📊 Dashboard
+                </button>
+                <button onclick="switchPage('banks')" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-800 transition">
+                    🏦 Banks
+                </button>
+                <button onclick="switchPage('invoices')" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-800 transition">
+                    💰 Invoices
+                </button>
+                <button onclick="switchPage('settings')" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-800 transition">
+                    ⚙️ Settings
+                </button>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-auto">
+            <div class="p-8 max-w-6xl mx-auto">
+                <!-- Dashboard Page -->
+                <div id="dashboard" class="page hidden">
+                    <h2 class="text-3xl font-bold mb-8">Dashboard</h2>
+                    
+                    <!-- KPIs -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <p class="text-gray-600 text-sm mb-2">Total Clicks</p>
+                            <p class="text-4xl font-bold text-blue-600" id="totalClicks">0</p>
+                        </div>
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <p class="text-gray-600 text-sm mb-2">Total Revenue</p>
+                            <p class="text-4xl font-bold text-green-600" id="totalRevenue">$0.00</p>
+                        </div>
+                    </div>
+
+                    <!-- Chart -->
+                    <div class="bg-white rounded-lg shadow p-6 mb-8">
+                        <h3 class="text-xl font-semibold mb-4">Clicks per Bank</h3>
+                        <canvas id="clicksChart" height="80"></canvas>
+                    </div>
+
+                    <!-- Banks Table -->
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-xl font-semibold mb-4">Banks Performance</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50 border-b">
+                                    <tr>
+                                        <th class="text-left px-6 py-3 font-semibold text-gray-700">Bank</th>
+                                        <th class="text-left px-6 py-3 font-semibold text-gray-700">Clicks</th>
+                                        <th class="text-left px-6 py-3 font-semibold text-gray-700">Revenue</th>
+                                        <th class="text-left px-6 py-3 font-semibold text-gray-700">Price/Click</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboardBanksTable">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Banks Page -->
+                <div id="banks" class="page hidden">
+                    <h2 class="text-3xl font-bold mb-8">Manage Banks</h2>
+
+                    <!-- Add Bank Form -->
+                    <div class="bg-white rounded-lg shadow p-6 mb-8">
+                        <h3 class="text-xl font-semibold mb-6">Add New Bank</h3>
+                        <form onsubmit="addBank(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Bank Name</label>
+                                <input type="text" id="bankName" placeholder="e.g., Wise" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Logo URL</label>
+                                <input type="url" id="bankLogo" placeholder="https://..." required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Docs URL</label>
+                                <input type="url" id="bankDocs" placeholder="https://..." required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Country</label>
+                                <input type="text" id="bankCountry" placeholder="e.g., UK" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Price per Click ($)</label>
+                                <input type="number" id="bankPrice" placeholder="2.00" step="0.01" value="2.00" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div class="flex items-end">
+                                <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition font-medium">Add Bank</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Banks List -->
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-xl font-semibold mb-6">Existing Banks</h3>
+                        <div id="banksList" class="space-y-4">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Invoices Page -->
+                <div id="invoices" class="page hidden">
+                    <h2 class="text-3xl font-bold mb-8">Invoices</h2>
+
+                    <div class="flex gap-4 mb-8">
+                        <button onclick="generateInvoice()" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition font-medium">📄 Generate Invoice</button>
+                        <button onclick="window.print()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition font-medium">🖨️ Print PDF</button>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-xl font-semibold mb-4">Invoice Details</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50 border-b">
+                                    <tr>
+                                        <th class="text-left px-6 py-3 font-semibold text-gray-700">Bank</th>
+                                        <th class="text-left px-6 py-3 font-semibold text-gray-700">Clicks</th>
+                                        <th class="text-left px-6 py-3 font-semibold text-gray-700">Unit Price</th>
+                                        <th class="text-left px-6 py-3 font-semibold text-gray-700">Amount</th>
+                                        <th class="text-left px-6 py-3 font-semibold text-gray-700">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="invoiceTable">
+                                </tbody>
+                                <tfoot class="bg-gray-50 border-t-2 border-gray-300">
+                                    <tr>
+                                        <td colspan="3" class="text-right px-6 py-3 font-semibold">Total:</td>
+                                        <td class="px-6 py-3 font-bold text-lg text-green-600" id="invoiceTotal">$0.00</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Page -->
+                <div id="settings" class="page hidden">
+                    <h2 class="text-3xl font-bold mb-8">Settings</h2>
+
+                    <div class="bg-white rounded-lg shadow p-6 max-w-2xl">
+                        <h3 class="text-xl font-semibold mb-6">Payment Gateway</h3>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-3">Select Payment Provider</label>
+                            <select id="paymentProvider" onchange="updatePaymentSettings()" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="paypal">PayPal</option>
+                                <option value="wise">Wise</option>
+                            </select>
+                        </div>
+
+                        <!-- PayPal Settings -->
+                        <div id="paypalSettings" class="space-y-4 mb-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">PayPal Email</label>
+                                <input type="email" id="paypalEmail" placeholder="your@email.com" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+
+                        <!-- Wise Settings -->
+                        <div id="wiseSettings" class="space-y-4 mb-6 hidden">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">USD Routing Number</label>
+                                    <input type="text" id="usdRouting" placeholder="021000021" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">USD Account Number</label>
+                                    <input type="text" id="usdAccount" placeholder="123456789" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">EUR IBAN</label>
+                                <input type="text" id="eurIban" placeholder="DE89370400440532013000" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">GBP Sort Code</label>
+                                    <input type="text" id="gbpSort" placeholder="040004" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">GBP Account Number</label>
+                                    <input type="text" id="gbpAccount" placeholder="28828622" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="saveSettings()" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition font-medium">💾 Save Settings</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize app
+        const PRICE_PER_CLICK = 2.00;
+        let chart = null;
+
+        function initApp() {
+            const stored = localStorage.getItem('banksDashboard');
+            if (!stored) {
+                const sampleBanks = [
+                    { id: 'wise', name: 'Wise', logo: 'https://wise.com/favicon.ico', docsUrl: 'https://wise.com/api', country: 'UK', pricePerClick: 2.00, clicks: 47 },
+                    { id: 'revolut', name: 'Revolut', logo: 'https://revolut.com/favicon.ico', docsUrl: 'https://developer.revolut.com', country: 'UK', pricePerClick: 2.00, clicks: 23 },
+                    { id: 'chase', name: 'Chase', logo: 'https://chase.com/favicon.ico', docsUrl: 'https://developer.chase.com', country: 'US', pricePerClick: 2.00, clicks: 12 }
+                ];
+                localStorage.setItem('banksDashboard', JSON.stringify(sampleBanks));
+            }
+
+            // Load settings
+            const settings = localStorage.getItem('bankSettings');
+            if (!settings) {
+                localStorage.setItem('bankSettings', JSON.stringify({
+                    paymentProvider: 'paypal',
+                    paypalEmail: '',
+                    usdRouting: '',
+                    usdAccount: '',
+                    eurIban: '',
+                    gbpSort: '',
+                    gbpAccount: ''
+                }));
+            }
+
+            // Handle tracking URL
+            handleTracking();
+            
+            switchPage('dashboard');
+            loadSettings();
+        }
+
+        function handleTracking() {
+            const hash = window.location.hash;
+            if (hash.includes('track?bank=')) {
+                const bankSlug = hash.split('bank=')[1];
+                const banks = JSON.parse(localStorage.getItem('banksDashboard') || '[]');
+                const bank = banks.find(b => b.id === bankSlug);
+                if (bank) {
+                    bank.clicks = (bank.clicks || 0) + 1;
+                    localStorage.setItem('banksDashboard', JSON.stringify(banks));
+                    window.location.href = bank.docsUrl;
+                }
+            }
+        }
+
+        function switchPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('dashboard-active', 'banks-active', 'invoices-active', 'settings-active'));
+            
+            document.getElementById(page).classList.remove('hidden');
+            event.target.classList.add(page + '-active');
+
+            if (page === 'dashboard') {
+                renderDashboard();
+            } else if (page === 'banks') {
+                renderBanksList();
+            } else if (page === 'invoices') {
+                renderInvoices();
+            }
+        }
+
+        function renderDashboard() {
+            const banks = JSON.parse(localStorage.getItem('banksDashboard') || '[]');
+            const totalClicks = banks.reduce((sum, b) => sum + (b.clicks || 0), 0);
+            const totalRevenue = totalClicks * PRICE_PER_CLICK;
+
+            document.getElementById('totalClicks').textContent = totalClicks;
+            document.getElementById('totalRevenue').textContent = `$${totalRevenue.toFixed(2)}`;
+
+            // Render table
+            const tableHTML = banks.map(b => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="px-6 py-3">${b.name}</td>
+                    <td class="px-6 py-3">${b.clicks || 0}</td>
+                    <td class="px-6 py-3">$${((b.clicks || 0) * b.pricePerClick).toFixed(2)}</td>
+                    <td class="px-6 py-3">$${b.pricePerClick.toFixed(2)}</td>
+                </tr>
+            `).join('');
+            document.getElementById('dashboardBanksTable').innerHTML = tableHTML;
+
+            // Render chart
+            if (chart) {
+                chart.destroy();
+            }
+            const ctx = document.getElementById('clicksChart').getContext('2d');
+            chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: banks.map(b => b.name),
+                    datasets: [{
+                        label: 'Clicks',
+                        data: banks.map(b => b.clicks || 0),
+                        backgroundColor: '#3b82f6',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        function addBank(e) {
+            e.preventDefault();
+            const banks = JSON.parse(localStorage.getItem('banksDashboard') || '[]');
+            const newBank = {
+                id: document.getElementById('bankName').value.toLowerCase().replace(/\s+/g, '-'),
+                name: document.getElementById('bankName').value,
+                logo: document.getElementById('bankLogo').value,
+                docsUrl: document.getElementById('bankDocs').value,
+                country: document.getElementById('bankCountry').value,
+                pricePerClick: parseFloat(document.getElementById('bankPrice').value),
+                clicks: 0
+            };
+            banks.push(newBank);
+            localStorage.setItem('banksDashboard', JSON.stringify(banks));
+            e.target.reset();
+            renderBanksList();
+            alert('Bank added successfully!');
+        }
+
+        function deleteBank(id) {
+            if (confirm('Are you sure?')) {
+                let banks = JSON.parse(localStorage.getItem('banksDashboard') || '[]');
+                banks = banks.filter(b => b.id !== id);
+                localStorage.setItem('banksDashboard', JSON.stringify(banks));
+                renderBanksList();
+            }
+        }
+
+        function renderBanksList() {
+            const banks = JSON.parse(localStorage.getItem('banksDashboard') || '[]');
+            const html = banks.map(b => `
+                <div class="border rounded-lg p-4 flex items-center justify-between hover:bg-gray-50">
+                    <div class="flex items-center gap-4 flex-1">
+                        <img src="${b.logo}" alt="${b.name}" class="w-12 h-12 rounded">
+                        <div>
+                            <p class="font-semibold">${b.name}</p>
+                            <p class="text-sm text-gray-600">${b.country} • $${b.pricePerClick.toFixed(2)}/click</p>
+                        </div>
+                    </div>
+                    <button onclick="deleteBank('${b.id}')" class="text-red-600 hover:text-red-700 font-medium">Delete</button>
+                </div>
+            `).join('');
+            document.getElementById('banksList').innerHTML = html || '<p class="text-gray-600">No banks yet</p>';
+        }
+
+        function generateInvoice() {
+            const banks = JSON.parse(localStorage.getItem('banksDashboard') || '[]');
+            const invoiceHTML = banks.map(b => {
+                const amount = (b.clicks || 0) * b.pricePerClick;
+                return `
+                    <tr class="border-b">
+                        <td class="px-6 py-3">${b.name}</td>
+                        <td class="px-6 py-3">${b.clicks || 0}</td>
+                        <td class="px-6 py-3">$${b.pricePerClick.toFixed(2)}</td>
+                        <td class="px-6 py-3">$${amount.toFixed(2)}</td>
+                        <td class="px-6 py-3"><span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">Pending</span></td>
+                    </tr>
+                `;
+            }).join('');
+            document.getElementById('invoiceTable').innerHTML = invoiceHTML;
+
+            const total = banks.reduce((sum, b) => sum + ((b.clicks || 0) * b.pricePerClick), 0);
+            document.getElementById('invoiceTotal').textContent = `$${total.toFixed(2)}`;
+        }
+
+        function renderInvoices() {
+            generateInvoice();
+        }
+
+        function updatePaymentSettings() {
+            const provider = document.getElementById('paymentProvider').value;
+            document.getElementById('paypalSettings').classList.toggle('hidden', provider !== 'paypal');
+            document.getElementById('wiseSettings').classList.toggle('hidden', provider !== 'wise');
+        }
+
+        function loadSettings() {
+            const settings = JSON.parse(localStorage.getItem('bankSettings') || '{}');
+            document.getElementById('paymentProvider').value = settings.paymentProvider || 'paypal';
+            document.getElementById('paypalEmail').value = settings.paypalEmail || '';
+            document.getElementById('usdRouting').value = settings.usdRouting || '';
+            document.getElementById('usdAccount').value = settings.usdAccount || '';
+            document.getElementById('eurIban').value = settings.eurIban || '';
+            document.getElementById('gbpSort').value = settings.gbpSort || '';
+            document.getElementById('gbpAccount').value = settings.gbpAccount || '';
+            updatePaymentSettings();
+        }
+
+        function saveSettings() {
+            const settings = {
+                paymentProvider: document.getElementById('paymentProvider').value,
+                paypalEmail: document.getElementById('paypalEmail').value,
+                usdRouting: document.getElementById('usdRouting').value,
+                usdAccount: document.getElementById('usdAccount').value,
+                eurIban: document.getElementById('eurIban').value,
+                gbpSort: document.getElementById('gbpSort').value,
+                gbpAccount: document.getElementById('gbpAccount').value
+            };
+            localStorage.setItem('bankSettings', JSON.stringify(settings));
+            alert('Settings saved!');
+        }
+
+        // Initialize on load
+        window.addEventListener('load', initApp);
+    </script>
+
+    <style>
+        @media print {
+            .sidebar, button, .flex.gap-4 { display: none !important; }
+            body { background: white; }
+        }
+    </style>
+</body>
+</html>

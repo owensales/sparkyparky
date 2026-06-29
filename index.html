@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Find Bank APIs for your application. Discover integrations with Wise, Revolut, Monzo, Mercury, Chase, HSBC, RBC, and more.">
+    <meta name="keywords" content="bank API, banking integration, fintech, open banking, payment APIs">
+    <meta name="og:title" content="Open Banks Directory - Find Bank APIs for Your App">
+    <meta name="og:description" content="Discover and integrate with bank APIs. Fast, secure, and easy integrations.">
+    <meta name="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Open Banks Directory - Find Bank APIs for Your App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-gray-900">
+    <!-- Navigation -->
+    <nav class="border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-blue-600">🏦 Open Banks</h1>
+            <a href="mailto:list@openbanks.directory" class="text-blue-600 hover:text-blue-700 font-medium">List Your Bank</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-16 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-4xl sm:text-5xl font-bold mb-4">Find Bank APIs for Your App</h2>
+            <p class="text-xl text-blue-100 mb-8">Discover and integrate with banking partners worldwide</p>
+            <div class="max-w-2xl mx-auto">
+                <input type="text" id="searchInput" placeholder="Search banks..." class="w-full px-6 py-3 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-400" onkeyup="filterBanks()">
+            </div>
+        </div>
+    </section>
+
+    <!-- Filters Section -->
+    <section class="bg-gray-50 border-b border-gray-200 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Country</label>
+                    <select id="countryFilter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" onchange="filterBanks()">
+                        <option value="">All Countries</option>
+                        <option value="US">United States</option>
+                        <option value="UK">United Kingdom</option>
+                        <option value="CA">Canada</option>
+                        <option value="EU">Europe</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Type</label>
+                    <select id="typeFilter" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" onchange="filterBanks()">
+                        <option value="">All Types</option>
+                        <option value="Retail">Retail</option>
+                        <option value="Business">Business</option>
+                        <option value="Crypto">Crypto</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Banks Grid -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div id="banksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Banks will be rendered here -->
+        </div>
+        <div id="noResults" class="text-center py-12 hidden">
+            <p class="text-gray-600 text-lg">No banks found. Try adjusting your filters.</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Open Banks Directory</h3>
+                    <p class="text-gray-400">Find and integrate bank APIs for your application.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">Documentation</a></li>
+                        <li><a href="#" class="hover:text-white transition">API Reference</a></li>
+                        <li><a href="#" class="hover:text-white transition">Support</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Get Started</h4>
+                    <a href="mailto:list@openbanks.directory" class="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">List Your Bank API</a>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-center text-gray-400">
+                <p>&copy; 2025 Open Banks Directory. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Bank data with real documentation URLs
+        const banks = [
+            {
+                id: 'wise',
+                name: 'Wise',
+                logo: 'https://wise.com/favicon.ico',
+                country: 'UK',
+                type: 'Business',
+                description: 'International money transfers and payments API',
+                docsUrl: 'https://docs.wise.com'
+            },
+            {
+                id: 'revolut',
+                name: 'Revolut',
+                logo: 'https://revolut.com/favicon.ico',
+                country: 'UK',
+                type: 'Retail',
+                description: 'Banking and payment solutions for consumers and businesses',
+                docsUrl: 'https://developer.revolut.com'
+            },
+            {
+                id: 'monzo',
+                name: 'Monzo',
+                logo: 'https://monzo.com/favicon.ico',
+                country: 'UK',
+                type: 'Retail',
+                description: 'Modern mobile banking API',
+                docsUrl: 'https://docs.monzo.com'
+            },
+            {
+                id: 'mercury',
+                name: 'Mercury',
+                logo: 'https://mercury.com/favicon.ico',
+                country: 'US',
+                type: 'Business',
+                description: 'Banking platform for startups and entrepreneurs',
+                docsUrl: 'https://mercury.com/developers'
+            },
+            {
+                id: 'chase',
+                name: 'Chase',
+                logo: 'https://chase.com/favicon.ico',
+                country: 'US',
+                type: 'Business',
+                description: 'Enterprise banking and payment services',
+                docsUrl: 'https://developer.chase.com'
+            },
+            {
+                id: 'hsbc',
+                name: 'HSBC',
+                logo: 'https://hsbc.com/favicon.ico',
+                country: 'EU',
+                type: 'Business',
+                description: 'Global banking and financial services',
+                docsUrl: 'https://developer.hsbc.com'
+            },
+            {
+                id: 'rbc',
+                name: 'RBC',
+                logo: 'https://rbc.com/favicon.ico',
+                country: 'CA',
+                type: 'Retail',
+                description: 'Canadian banking and payments API',
+                docsUrl: 'https://developer.rbc.com'
+            },
+            {
+                id: 'plaid',
+                name: 'Plaid',
+                logo: 'https://plaid.com/favicon.ico',
+                country: 'US',
+                type: 'Crypto',
+                description: 'Financial data connectivity platform',
+                docsUrl: 'https://plaid.com/docs'
+            }
+        ];
+
+        function renderBanks(banksToRender) {
+            const grid = document.getElementById('banksGrid');
+            const noResults = document.getElementById('noResults');
+
+            if (banksToRender.length === 0) {
+                grid.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            }
+
+            noResults.classList.add('hidden');
+            grid.innerHTML = banksToRender.map(bank => `
+                <div class="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-lg transition">
+                    <div class="flex items-center gap-4 mb-4">
+                        <img src="${bank.logo}" alt="${bank.name}" class="w-12 h-12 rounded-lg object-cover" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2248%22%3E%3Crect fill=%22%23e5e7eb%22 width=%2248%22 height=%2248%22/%3E%3C/svg%3E'">
+                        <div>
+                            <h3 class="font-semibold text-lg">${bank.name}</h3>
+                            <span class="inline-block bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">${bank.country}</span>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 text-sm mb-4">${bank.description}</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-gray-500 uppercase">${bank.type}</span>
+                        <button onclick="viewDocs('${bank.id}', '${bank.docsUrl}')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-medium">View API Docs</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function viewDocs(bankId, docsUrl) {
+            // Get admin URL
+            const adminUrl = window.location.origin.includes('localhost') 
+                ? 'http://localhost:5500/admin.html'
+                : window.location.origin + '/admin.html';
+            
+            // Open docs in new tab
+            window.open(docsUrl, '_blank');
+            
+            // Ping tracking
+            const trackingUrl = adminUrl + '#track?bank=' + bankId;
+            fetch(trackingUrl, { mode: 'no-cors' }).catch(() => {});
+        }
+
+        function filterBanks() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const countryFilter = document.getElementById('countryFilter').value;
+            const typeFilter = document.getElementById('typeFilter').value;
+
+            const filtered = banks.filter(bank => {
+                const matchesSearch = bank.name.toLowerCase().includes(searchTerm) || 
+                                     bank.description.toLowerCase().includes(searchTerm);
+                const matchesCountry = !countryFilter || bank.country === countryFilter;
+                const matchesType = !typeFilter || bank.type === typeFilter;
+                
+                return matchesSearch && matchesCountry && matchesType;
+            });
+
+            renderBanks(filtered);
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            renderBanks(banks);
+        });
+    </script>
+</body>
+</html>
